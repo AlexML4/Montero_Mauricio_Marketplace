@@ -11,15 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('roles')) {
+            Schema::create('roles', function (Blueprint $table) {
+                $table->id();
+                $table->string('nombre', 50)->unique();
+            });
+        }
+
+        if (! Schema::hasTable('usuarios')) {
+            Schema::create('usuarios', function (Blueprint $table) {
+                $table->id();
+                $table->string('nombre', 100);
+                $table->string('email', 100)->unique();
+                $table->string('password');
+                $table->foreignId('rol_id')->constrained('roles')->restrictOnDelete();
+            });
+        }
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
@@ -42,7 +49,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
+        // Se conservan roles y usuarios porque pueden preceder al historial de migraciones.
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }
